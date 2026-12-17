@@ -2,80 +2,83 @@
 
 一个可用 **TrollStore 永久安装**的 iOS App。它把「Komi 商店」中文浏览界面打包进一个原生 WKWebView 外壳,**完全离线运行**,不依赖任何服务器。
 
-- 支持系统:**iOS 15.6 / 15.6.1**(你的系统正好支持 TrollStore)
-- 架构:arm64(所有 A8–A17 芯片,iPhone 6s 及以后)
+- 支持系统:**iOS 15.6 / 15.6.1**
+- 架构:arm64(A8–A17 芯片,iPhone 6s 及以后)
 - 签名:未签名(ad-hoc),由 TrollStore 永久签名,不吊销、无需证书
 - 功能:发现 / 搜索 / 收藏 / 星标 / 深浅主题,点应用跳转 Safari 打开 GitHub 发布页
 
 ---
 
-## 为什么需要"云端编译"?
+## 为什么换平台编译
 
-iOS App 的可执行文件(Mach-O)必须在 **macOS + Xcode** 上编译,这台机器是 Linux,做不了。
+iOS App 的可执行文件(Mach-O)必须在 **macOS + Xcode** 上编译,而这里是 Linux,做不了,只能用云端 macOS 编译。
 
-解决办法是用 **GitHub Actions 免费的 macOS 云主机**来编译。你只需要有一个 GitHub 账号(免费),把项目传上去,点一下按钮,几分钟后就能下载到编译好的 IPA。全程不需要 Mac、不需要 Xcode、不需要付费开发者账号。
+- **GitHub Actions**:免费,但你的账号是 6 天新号,短时间频繁触发后,macOS 机器被限流——`macos-14/15` 秒取消、`macos-13/latest` 排队数小时不给机器。换标签无效,是**账号级限制**。
+- **Codemagic(推荐)**:专门的 iOS 云编译,有独立 macOS 机器池,免费账号每月有额度,开源项目更宽松。实测约 7 分钟出 IPA,基本不用排队。
+
+> 仓库 `https://github.com/a032100/komi-store-ios` 已上传全部源码,并已备好 `codemagic.yaml`,连上即可构建。
 
 ---
 
-## 安装步骤(约 5 分钟)
+## 安装步骤(Codemagic,约 5 分钟)
 
-### 第 1 步:创建 GitHub 仓库并上传项目
+### 第 1 步:用 GitHub 登录 Codemagic
 
-1. 打开 <https://github.com/new>
-2. Repository name 随便填,例如 `komi-store-ios`
-3. 选择 **Public**(公开仓库才能免费用 Actions 额度)
-4. 勾选 **Add a README file**,然后点 **Create repository**
-5. 进入新仓库,点 **Add file → Upload files**,把本 ZIP 里的**全部文件和文件夹**拖进去上传,然后 **Commit changes**
+1. 打开 <https://codemagic.io/start>
+2. 点 **Continue with GitHub**,用你的 GitHub 账号(`a032100`)登录
+3. 若弹出授权,点 **Authorize**(允许读取仓库)
 
-> 上传后目录结构应大致为:
-> ```
-> .github/workflows/build-ipa.yml
-> KomiStore/            (Swift 源码 + Web 网页 + 图标)
-> project.yml
-> README.md
-> ```
+### 第 2 步:连接本仓库
 
-### 第 2 步:触发编译
+1. 进入 Codemagic 控制台,点 **Add application**
+2. 选 **GitHub** → 找到并选择 `a032100/komi-store-ios`
+3. 配置方式选 **codemagic.yaml**(它会自动读取仓库里已备好的配置)
+4. 点 **Add application**
 
-1. 在仓库页面顶部点 **Actions** 标签
-2. 左侧点 **「编译 Komi 商店 IPA (TrollStore)」**
-3. 右侧点 **Run workflow** → 再点绿色的 **Run workflow**
-4. 等待 2–5 分钟,任务完成后会显示绿色对勾 ✅
+### 第 3 步:开始构建
 
-### 第 3 步:下载 IPA
+1. 进入该应用,点 **Start new build**
+2. Workflow 选 **build-komi-ipa(Komi 商店 IPA (TrollStore))**
+3. 点 **Start new build**,等待约 7 分钟
 
-1. 点进这次运行记录
-2. 页面底部 **Artifacts** 区域,下载 **KomiStore-TrollStore-IPA**(是个 zip)
-3. 解压 zip,得到 `KomiStore-TrollStore.ipa`
+### 第 4 步:下载 IPA
 
-### 第 4 步:用 TrollStore 安装
+1. 构建成功后,在构建详情页的 **Artifacts** 区下载 `KomiStore.ipa`
+2. (Codemagic 也会把下载链接发到你邮箱)
+
+### 第 5 步:用 TrollStore 安装
 
 1. 把 IPA 传到 iPhone(隔空投送 / 网盘 / 本地服务器都行)
 2. 在「文件」App 里长按 IPA → **共享** → 选择 **TrollStore**
-   - 或者打开 TrollStore → 右上角 **+** → 选择 IPA
-3. TrollStore 会自动永久签名并安装
-4. 回到主屏幕,打开「Komi 商店」
+   - 或打开 TrollStore → 右上角 **+** → 选择 IPA
+3. TrollStore 自动永久签名并安装
+4. 回主屏幕打开「Komi 商店」
 
-> 如果提示企业证书/描述文件,去 **设置 → 通用 → VPN 与设备管理** 信任一下即可(通常 TrollStore 装的不需要)。
+---
+
+## 备选方案(若不用 Codemagic)
+
+- **GitHub 账号绑定支付方式**后回到 Actions 重跑:macOS 机器会立刻可用。绑定通常只是身份验证,免费额度不变。
+- 若不想绑定:在 <https://github.com/a032100/komi-store-ios/actions> 手动点 **Run workflow**,让原任务继续排队(可能很久)。
 
 ---
 
 ## 常见问题
 
-**Q: Actions 报错怎么办?**
-点开红色失败步骤看日志。最常见是 Xcode 版本问题——本配置用 `macos-15` 自带的 Xcode,一般无需改动。若 `xcode-select` 找不到 Xcode,可在 workflow 里把"选择 Xcode"一步改为 `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`。
+**Q: Codemagic 免费额度够吗?**
+够。免费个人账号每月有 macOS 构建分钟,本项目单次约 7 分钟,构建一两次绰绰有余。开源项目还可申请更多免费额度。
 
 **Q: 安装后界面是英文?**
 不会,已内置简体中文。App 跟随系统外观:系统深色=深色界面,系统浅色=浅色界面。
 
 **Q: 能安装 GitHub 上的应用吗?**
-不能。iOS 系统禁止从第三方安装 APK/IPA,这是系统级限制。App 里点应用会跳转 Safari 打开官方发布页。
+不能。iOS 禁止从第三方安装 APK/IPA,这是系统级限制。点应用会跳转 Safari 打开官方发布页。
 
 **Q: 数据会更新吗?**
-App 内数据是内置快照。要更新数据得重新编译一个新版本。
+App 内数据是内置快照。要更新得重新构建新版本。
 
 **Q: bundle id / 名称能改吗?**
-在 `project.yml` 里改 `PRODUCT_BUNDLE_IDENTIFIER`,在 `Info.plist` 里改 `CFBundleDisplayName`,然后重新触发编译即可。
+在 `project.yml` 里改 `PRODUCT_BUNDLE_IDENTIFIER`,在 `Info.plist` 里改 `CFBundleDisplayName`,重新构建即可。
 
 ---
 
@@ -83,18 +86,19 @@ App 内数据是内置快照。要更新数据得重新编译一个新版本。
 
 ```
 KomiStore/
-├── KomiStoreApp.swift         App 入口
-├── ContentView.swift          WKWebView 原生壳(本地加载 + 外链跳转)
-├── Info.plist                 App 配置(名称/方向/状态栏)
-├── Assets.xcassets/           App 图标
-└── Web/                       中文网页(离线打包)
+├── KomiStoreApp.swift           App 入口
+├── ContentView.swift            WKWebView 原生壳(本地加载 + 外链跳转)
+├── Info.plist                   App 配置
+├── Assets.xcassets/             App 图标
+└── Web/                         中文网页(离线打包)
     ├── index.html
     ├── styles.css
     ├── app.js
     ├── data.js
     └── icons/
-.github/workflows/build-ipa.yml 云端编译配置
-project.yml                    XcodeGen 工程定义
+codemagic.yaml                   Codemagic 云编译配置(推荐)
+.github/workflows/build-ipa.yml  GitHub Actions 云编译配置(备用)
+project.yml                      XcodeGen 工程定义
 ```
 
 ---
