@@ -1,0 +1,38 @@
+# Codemagic 云端编译配置 —— 产出 TrollStore 可安装的未签名 IPA
+# 用法：用 GitHub 登录 codemagic.io → 连接本仓库 → 选择 workflows → build-komi-ipa
+workflows:
+  build-komi-ipa:
+    name: Komi 商店 IPA (TrollStore)
+    max_build_duration: 60
+    instance_type: mac_mini_m2          # 免费额度内的 macOS 机器
+    environment:
+      xcode: latest
+    scripts:
+      - name: 安装 xcodegen
+        script: |
+          brew install xcodegen
+      - name: 生成 Xcode 工程
+        script: |
+          cd "$CM_BUILD_DIR"
+          xcodegen generate
+      - name: 无签名编译并打包 IPA
+        script: |
+          set -e
+          cd "$CM_BUILD_DIR"
+          xcodebuild -project KomiStore.xcodeproj \
+            -scheme KomiStore \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$CM_BUILD_DIR/build/KomiStore.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            archive
+          mkdir -p "$CM_BUILD_DIR/build/Payload"
+          cp -R "$CM_BUILD_DIR/build/KomiStore.xcarchive/Products/Applications/KomiStore.app" \
+                "$CM_BUILD_DIR/build/Payload/"
+          cd "$CM_BUILD_DIR/build"
+          zip -qry KomiStore.ipa Payload
+          echo "IPA 已生成: $CM_BUILD_DIR/build/KomiStore.ipa"
+    artifacts:
+      - build/*.ipa
