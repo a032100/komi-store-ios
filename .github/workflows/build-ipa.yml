@@ -1,12 +1,10 @@
-name: 编译 Komi 商店 IPA (TrollStore)
+name: Build Komi IPA
 
 permissions:
   contents: read
 
 on:
-  workflow_dispatch:        # 只需在 Actions 页面手动点 Run workflow
-  push:
-    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
   build:
