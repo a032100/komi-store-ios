@@ -1,0 +1,48 @@
+name: KomiStore
+options:
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "15.6"
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "15.6"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_BITCODE: NO
+    SWIFT_STRICT_CONCURRENCY: minimal
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    GENERATE_INFOPLIST_FILE: NO
+
+schemes:
+  KomiStore:
+    build:
+      targets:
+        KomiStore: all
+    run:
+      config: Release
+    archive:
+      config: Release
+
+targets:
+  KomiStore:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.6"
+    sources:
+      - path: KomiStore
+        excludes:
+          - "Web/**"
+      # Web 作为文件夹引用复制进 App Bundle（保留目录结构，供加载本地资源）
+      - path: KomiStore/Web
+        type: folder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.komistore.ios
+        PRODUCT_NAME: KomiStore
+        INFOPLIST_FILE: KomiStore/Info.plist
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""

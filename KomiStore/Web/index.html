@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#0e0f13">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Komi 商店">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="发现来自 GitHub、Codeberg 与 Forgejo 的开源应用。">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="apple-touch-icon" sizes="152x152" href="./icons/icon-152.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="./icons/icon-167.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <title>Komi 商店</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- ============ 状态栏留白 ============ -->
+  <div class="status-spacer"></div>
+
+  <!-- ============ 顶栏 ============ -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-row">
+      <div class="brand" id="brandBtn">
+        <img src="./icons/icon-192.png" alt="" class="brand-icon">
+        <span class="brand-name">Komi <span class="brand-accent">商店</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="themeBtn" aria-label="切换主题">
+          <svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 4.36 5.4 5.4 0 0 1-6.32-6.32A5.39 5.39 0 0 1 12 3Z"/></svg>
+        </button>
+        <button class="icon-btn" id="searchTopBtn" aria-label="搜索">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="topbarExtra"></div>
+  </header>
+
+  <!-- ============ 视图 ============ -->
+  <main id="main">
+    <!-- 发现 -->
+    <section class="view active" id="view-discover">
+      <div class="hero">
+        <h1 class="hero-title">发现 GitHub 上的<br><span class="hero-accent">开源</span><br>优质应用</h1>
+      </div>
+      <div class="segmented" id="feedTabs">
+        <button class="seg active" data-feed="trending">热门</button>
+        <button class="seg" data-feed="new">最新</button>
+        <button class="seg" data-feed="recent">最近更新</button>
+      </div>
+      <div class="chip-row" id="categoryChips"></div>
+      <div class="app-list" id="discoverList"></div>
+    </section>
+
+    <!-- 搜索 -->
+    <section class="view" id="view-search">
+      <div class="search-header">
+        <div class="search-field">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/></svg>
+          <input type="text" id="searchInput" placeholder="搜索应用、作者、标签…" autocomplete="off">
+          <button class="clear-btn" id="clearSearch" aria-label="清除">✕</button>
+        </div>
+      </div>
+      <div class="filter-row" id="langFilters"></div>
+      <div class="result-count" id="resultCount"></div>
+      <div class="app-list" id="searchList"></div>
+      <div class="empty-state" id="searchEmpty" hidden>
+        <div class="empty-icon">🔍</div>
+        <p>未找到应用</p>
+        <span>换个关键词试试</span>
+      </div>
+    </section>
+
+    <!-- 收藏 -->
+    <section class="view" id="view-favourites">
+      <div class="section-heading">
+        <h2>收藏</h2>
+        <p>你保存的应用</p>
+      </div>
+      <div class="app-list" id="favList"></div>
+      <div class="empty-state" id="favEmpty" hidden>
+        <div class="empty-icon">♡</div>
+        <p>还没有收藏</p>
+        <span>点击应用上的 ♡ 保存到这里</span>
+      </div>
+    </section>
+
+    <!-- 星标 -->
+    <section class="view" id="view-starred">
+      <div class="section-heading">
+        <h2>最多星标</h2>
+        <p>GitHub 上最受关注的项目</p>
+      </div>
+      <div class="app-list" id="starredList"></div>
+    </section>
+
+    <!-- 设置 -->
+    <section class="view" id="view-tweaks">
+      <div class="section-heading">
+        <h2>设置</h2>
+        <p>偏好设置与关于</p>
+      </div>
+      <div class="settings-group">
+        <div class="settings-label">外观</div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-title">深色模式</div>
+            <div class="setting-sub">在深色与浅色主题之间切换</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="darkSwitch" checked><span class="slider"></span></label>
+        </div>
+      </div>
+      <div class="settings-group">
+        <div class="settings-label">关于</div>
+        <div class="about-card">
+          <img src="./icons/icon-192.png" alt="" class="about-icon">
+          <div class="about-text">
+            <div class="about-title">Komi 商店 · 网页版</div>
+            <div class="about-version">版本 1.0 · iOS 浏览版</div>
+            <p>一款只读的开源应用浏览工具,灵感来自 Komi Store(Kotlin 多平台项目)。</p>
+          </div>
+        </div>
+        <div class="notice-card" id="iosNoticeCard">
+          <div class="notice-icon">ⓘ</div>
+          <div>
+            <div class="notice-title">为什么这里不能安装应用?</div>
+            <p>iOS 不允许从第三方商店安装 APK / IPA 文件。这个网页版可以让你浏览和发现应用——点开任意应用即可在 Safari 中打开它的官方发布页。</p>
+          </div>
+        </div>
+        <div class="install-card">
+          <div class="install-icon">⇪</div>
+          <div class="install-body">
+            <div class="install-title">安装这个网页应用</div>
+            <p id="installHint">在 Safari 中:点击<b>分享</b> <span class="inline-svg">⬆</span>,然后选择<b>添加到主屏幕</b>。</p>
+          </div>
+        </div>
+      </div>
+      <div class="footer-note">所展示的数据为离线精选快照,仅用于演示。</div>
+    </section>
+  </main>
+
+  <!-- ============ 详情弹层 ============ -->
+  <div class="sheet-backdrop" id="sheetBackdrop"></div>
+  <div class="sheet" id="detailSheet" role="dialog" aria-modal="true">
+    <div class="sheet-handle"></div>
+    <button class="sheet-close" id="sheetClose" aria-label="关闭">✕</button>
+    <div class="sheet-scroll" id="sheetContent"></div>
+  </div>
+
+  <!-- ============ 底部导航 ============ -->
+  <nav class="bottomnav" id="bottomnav">
+    <button class="nav-item active" data-view="discover">
+      <svg viewBox="0 0 24 24"><path d="M12 3 2 11h3v10h6v-6h2v6h6V11h3L12 3Z"/></svg>
+      <span>发现</span>
+    </button>
+    <button class="nav-item" data-view="search">
+      <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5Zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14Z"/></svg>
+      <span>搜索</span>
+    </button>
+    <button class="nav-item" data-view="favourites">
+      <svg viewBox="0 0 24 24"><path d="M12 21.35 10.55 20.03C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35Z"/></svg>
+      <span>收藏</span>
+    </button>
+    <button class="nav-item" data-view="starred">
+      <svg viewBox="0 0 24 24"><path d="m12 17.27 6.18 3.73-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21 12 17.27Z"/></svg>
+      <span>星标</span>
+    </button>
+    <button class="nav-item" data-view="tweaks">
+      <svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.5 7.5 0 0 0 .05-.94 7.5 7.5 0 0 0-.05-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.3 7.3 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.6.22L2.74 8.84a.5.5 0 0 0 .12.64l2.03 1.58a7.5 7.5 0 0 0 0 1.88l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.22.39.3.6.22l2.39-.96c.49.38 1.03.7 1.62.94l.36 2.54c.04.24.25.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.21.08.47 0 .6-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58ZM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5Z"/></svg>
+      <span>设置</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./data.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

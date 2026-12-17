@@ -1,0 +1,82 @@
+name: 编译 Komi 商店 IPA (TrollStore)
+
+permissions:
+  contents: read
+
+on:
+  workflow_dispatch:        # 只需在 Actions 页面手动点 Run workflow
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 30
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 选择 Xcode
+        shell: bash
+        run: |
+          set -euo pipefail
+          XCODE_PATH=$(mdfind "kMDItemCFBundleIdentifier == 'com.apple.dt.Xcode'" | head -n 1 || true)
+          if [ -n "$XCODE_PATH" ]; then
+            sudo xcode-select -s "$XCODE_PATH/Contents/Developer"
+          fi
+          xcodebuild -version
+
+      - name: 安装构建工具
+        shell: bash
+        run: brew install xcodegen xcbeautify
+
+      - name: 生成 Xcode 工程
+        shell: bash
+        run: xcodegen generate
+
+      - name: 编译未签名 App
+        shell: bash
+        run: |
+          set -euo pipefail
+          set -o pipefail
+          xcodebuild \
+            -project KomiStore.xcodeproj \
+            -scheme KomiStore \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath "$PWD/build/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            clean build | xcbeautify
+
+      - name: 打包 IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_PATH="$(find "$PWD/build/DerivedData/Build/Products/Release-iphoneos" -maxdepth 1 -type d -name '*.app' | head -n 1)"
+          if [[ -z "$APP_PATH" ]]; then
+            echo "未找到 .app，编译可能失败"
+            exit 1
+          fi
+          echo "App: $APP_PATH"
+
+          # 确认本地网页资源已打包进 bundle
+          ls -la "$APP_PATH/Web/" || true
+
+          rm -rf Payload output
+          mkdir -p Payload output
+          cp -R "$APP_PATH" Payload/
+
+          ditto -c -k --sequesterRsrc --keepParent Payload "$PWD/output/KomiStore-TrollStore.ipa"
+          echo "IPA 已生成:"
+          ls -lh "$PWD/output/"
+
+      - name: 上传 IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: KomiStore-TrollStore-IPA
+          path: output/*.ipa
+          if-no-files-found: error
+          retention-days: 30
